@@ -1,0 +1,40 @@
+# Flask核心
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# 數據庫
+Flask-SQLAlchemy==3.0.5
+SQLAlchemy==2.0.23
+Flask-Migrate==4.0.5
+
+# 用戶認證
+Flask-Login==0.6.3
+email-validator==2.1.0
+
+# 表單處理
+Flask-WTF==1.1.1
+WTForms==3.0.1
+
+# 管理界面
+Flask-Admin==1.6.1
+
+# 國際化
+Flask-Babel==3.1.0
+
+# 環境變量
+python-dotenv==1.0.0
+
+# 生產部署
+gunicorn==21.2.0
+
+# 開發工具
+blinker==1.7.0
+
+# 可選：郵件支持
+Flask-Mail==0.9.1
+
+# 可選：API支持
+Flask-RESTful==0.3.10
+
+# 可選：緩存
+Flask-Caching==2.0.2

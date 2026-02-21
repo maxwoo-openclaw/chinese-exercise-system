@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}登入 - 中文小學練習題系統{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0 text-center"><i class="fas fa-sign-in-alt"></i> 用戶登入</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">郵箱</label>
+                        {{ form.email(class="form-control", placeholder="請輸入郵箱") }}
+                        {% if form.email.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.email.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密碼</label>
+                        {{ form.password(class="form-control", placeholder="請輸入密碼") }}
+                        {% if form.password.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.password.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        {{ form.remember_me(class="form-check-input") }}
+                        <label class="form-check-label" for="remember_me">記住我</label>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">還沒有帳戶？</p>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus"></i> 立即註冊
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light text-center">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i> 
+                    測試帳戶：admin@example.com / admin123
+                </small>
+            </div>
+        </div>
+        
+        <!-- 功能介紹 -->
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="fas fa-star"></i> 登入後可以：</h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>練習各種題型嘅中文題目</li>
+                    <li>查看個人練習記錄和成績</li>
+                    <li>使用錯題本功能複習錯題</li>
+                    <li>追蹤學習進度和統計數據</li>
+                    <li>根據年級和難度選擇合適題目</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}首頁 - 中文小學練習題系統{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- 歡迎區域 -->
+        <div class="jumbotron bg-light p-5 rounded-3 mb-4">
+            <h1 class="display-4">歡迎來到中文小學練習題系統！</h1>
+            <p class="lead">專為小學生設計嘅中文學習平台，提供多種題型練習，幫助學生提升中文能力。</p>
+            <hr class="my-4">
+            <p>系統包含選擇題、填空題、造句題、閱讀理解等多種題型，涵蓋小一至小六各個年級。</p>
+            {% if not current_user.is_authenticated %}
+            <div class="mt-4">
+                <a class="btn btn-primary btn-lg me-2" href="{{ url_for('auth.register') }}">
+                    <i class="fas fa-user-plus"></i> 立即註冊
+                </a>
+                <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.login') }}">
+                    <i class="fas fa-sign-in-alt"></i> 登入帳戶
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 功能介紹 -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-book fa-3x text-primary"></i>
+                        </div>
+                        <h4 class="card-title">豐富題庫</h4>
+                        <p class="card-text">超過1000道中文練習題，涵蓋各個年級同知識點。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-chart-line fa-3x text-success"></i>
+                        </div>
+                        <h4 class="card-title">學習追蹤</h4>
+                        <p class="card-text">詳細記錄練習情況，分析學習進度同薄弱環節。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-exclamation-circle fa-3x text-warning"></i>
+                        </div>
+                        <h4 class="card-title">錯題本</h4>
+                        <p class="card-text">自動收集錯題，針對性練習，鞏固薄弱知識點。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 最新題目 -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-star"></i> 最新題目</h4>
+            </div>
+            <div class="card-body">
+                <div class="row" id="questions-container">
+                    {% if latest_questions %}
+                        {% for question in latest_questions %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 question-card fade-in">
+                                <div class="card-body">
+                                    <h6 class="card-title question-title">{{ question.title }}</h6>
+                                    <p class="card-text question-content">
+                                        {{ question.content[:80] }}{% if question.content|length > 80 %}...{% endif %}
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="badge grade-badge">{{ question.grade_level }}</span>
+                                            <span class="badge difficulty-badge">{{ question.difficulty }}</span>
+                                        </div>
+                                        <a href="{{ url_for('exercises.practice', question_id=question.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-play"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">暫無題目數據</p>
+                            <a href="{{ url_for('exercises.browse') }}" class="btn btn-primary">
+                                <i class="fas fa-search"></i> 瀏覽題庫
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('exercises.browse') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-book"></i> 查看所有題目
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- 快速開始 -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-play-circle"></i> 快速開始</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ url_for('exercises.browse') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-search me-2"></i> 瀏覽題庫
+                    </a>
+                    <a href="{{ url_for('exercises.random') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-random me-2"></i> 隨機練習
+                    </a>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('exercises.wrong_questions') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-exclamation-circle me-2"></i> 我的錯題本
+                    </a>
+                    <a href="{{ url_for('exercises.records') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-history me-2"></i> 練習記錄
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-sign-in-alt me-2"></i> 登入查看個人記錄
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 統計信息 -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-bar"></i> 系統統計</h4>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="display-6 text-primary">1,000+</div>
+                        <small>題目總數</small>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="display-6 text-success">500+</div>
+                        <small>註冊用戶</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="display-6 text-warning">10,000+</div>
+                        <small>練習次數</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="display-6 text-danger">6</div>
+                        <small>年級覆蓋</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 年級選擇 -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0"><i class="fas fa-graduation-cap"></i> 按年級練習</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    {% for grade in ['小一', '小二', '小三', '小四', '小五', '小六'] %}
+                    <div class="col-6">
+                        <a href="{{ url_for('exercises.browse', grade=grade) }}" class="btn btn-outline-warning w-100 mb-2">
+                            {{ grade }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 題型介紹 -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="fas fa-question-circle"></i> 支持題型</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-check-circle fa-2x text-primary"></i>
+                            </div>
+                            <h6>選擇題</h6>
+                            <small class="text-muted">單選/多選擇題</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-pencil-alt fa-2x text-success"></i>
+                            </div>
+                            <h6>填空題</h6>
+                            <small class="text-muted">文本填空練習</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-comment-alt fa-2x text-warning"></i>
+                            </div>
+                            <h6>造句題</h6>
+                            <small class="text-muted">句子創作練習</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-book-reader fa-2x text-danger"></i>
+                            </div>
+                            <h6>閱讀理解</h6>
+                            <small class="text-muted">文章閱讀理解</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // 初始化徽章顏色
+    $('.grade-badge').each(function() {
+        var grade = $(this).text().trim();
+        var colors = {
+            '小一': 'bg-primary',
+            '小二': 'bg-info',
+            '小三': 'bg-success',
+            '小四': 'bg-warning',
+            '小五': 'bg-danger',
+            '小六': 'bg-dark'
+        };
+        if (colors[grade]) {
+            $(this).removeClass().addClass('badge ' + colors[grade]);
+        }
+    });
+    
+    $('.difficulty-badge').each(function() {
+        var difficulty = $(this).text().trim();
+        switch(difficulty) {
+            case '初級': $(this).removeClass().addClass('badge bg-success'); break;
+            case '中級': $(this).removeClass().addClass('badge bg-warning'); break;
+            case '高級': $(this).removeClass().addClass('badge bg-danger'); break;
+        }
+    });
+});
+</script>
+{% endblock %}

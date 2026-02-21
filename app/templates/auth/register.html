@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}註冊 - 中文小學練習題系統{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0 text-center"><i class="fas fa-user-plus"></i> 用戶註冊</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('auth.register') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">用戶名</label>
+                            {{ form.username(class="form-control", placeholder="請輸入用戶名") }}
+                            {% if form.username.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.username.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">3-64個字符，用於顯示和登入</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">郵箱</label>
+                            {{ form.email(class="form-control", placeholder="請輸入郵箱") }}
+                            {% if form.email.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.email.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">用於登入和接收通知</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">密碼</label>
+                            {{ form.password(class="form-control", placeholder="請輸入密碼") }}
+                            {% if form.password.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.password.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">至少6個字符</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="password2" class="form-label">確認密碼</label>
+                            {{ form.password2(class="form-control", placeholder="請再次輸入密碼") }}
+                            {% if form.password2.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.password2.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-success btn-lg") }}
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">已經有帳戶？</p>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt"></i> 立即登入
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-shield-alt text-primary"></i> 安全承諾</h6>
+                        <small class="text-muted">
+                            我們會加密存儲你的密碼，保護你的個人信息。
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-graduation-cap text-success"></i> 學習價值</h6>
+                        <small class="text-muted">
+                            註冊後即可開始練習，提升中文能力。
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 用戶角色說明 -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-users"></i> 用戶角色說明</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-user-graduate fa-2x text-primary"></i>
+                            </div>
+                            <h6>學生</h6>
+                            <small class="text-muted">
+                                默認角色，可以練習題目、查看記錄、使用錯題本
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-chalkboard-teacher fa-2x text-success"></i>
+                            </div>
+                            <h6>教師</h6>
+                            <small class="text-muted">
+                                可以查看學生進度、管理題目（需申請）
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-user-cog fa-2x text-warning"></i>
+                            </div>
+                            <h6>管理員</h6>
+                            <small class="text-muted">
+                                系統管理，用戶管理，題目審核
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

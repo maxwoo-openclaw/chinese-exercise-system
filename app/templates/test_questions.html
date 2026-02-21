@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}測試題目顯示 - 中文小學練習題系統{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">測試題目顯示</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">直接從數據庫加載</h5>
+                </div>
+                <div class="card-body">
+                    {% with questions = get_questions() %}
+                    {% if questions %}
+                    <p>找到 {{ questions|length }} 個題目：</p>
+                    <ul>
+                        {% for q in questions %}
+                        <li>{{ q.title }} ({{ q.grade_level }})</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-danger">未找到題目</p>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">API測試</h5>
+                </div>
+                <div class="card-body">
+                    <button id="test-api" class="btn btn-primary mb-3">測試API</button>
+                    <div id="api-result" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">問題診斷</h5>
+        </div>
+        <div class="card-body">
+            <h6>可能嘅問題：</h6>
+            <ol>
+                <li>API路由未正確註冊</li>
+                <li>JavaScript錯誤阻止AJAX請求</li>
+                <li>CORS問題（如果從不同端口訪問）</li>
+                <li>數據庫查詢錯誤</li>
+            </ol>
+            
+            <h6 class="mt-3">測試鏈接：</h6>
+            <ul>
+                <li><a href="/exercises/api/questions?page=1&per_page=3" target="_blank">API測試</a></li>
+                <li><a href="/exercises/" target="_blank">題庫頁面</a></li>
+                <li><a href="/" target="_blank">返回首頁</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#test-api').click(function() {
+        $.ajax({
+            url: '/exercises/api/questions',
+            type: 'GET',
+            data: {
+                page: 1,
+                per_page: 3
+            },
+            success: function(data) {
+                $('#api-result').html(`
+                    <div class="alert alert-success">
+                        <strong>API成功！</strong> 找到 ${data.questions.length} 個題目
+                    </div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `);
+            },
+            error: function(xhr, status, error) {
+                $('#api-result').html(`
+                    <div class="alert alert-danger">
+                        <strong>API錯誤！</strong> ${error}
+                    </div>
+                    <pre>${xhr.responseText}</pre>
+                `);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

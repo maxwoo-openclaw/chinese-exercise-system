@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}題庫瀏覽 - 中文小學練習題系統{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-3">
+        <!-- 篩選側邊欄 -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-filter"></i> 篩選條件</h5>
+            </div>
+            <div class="card-body">
+                <form id="filters-form" method="get" action="{{ url_for('exercises.browse') }}">
+                    <div class="mb-3">
+                        <label class="form-label">年級</label>
+                        <select name="grade" class="form-select filter-select">
+                            <option value="">全部年級</option>
+                            {% for grade in ['小一', '小二', '小三', '小四', '小五', '小六'] %}
+                            <option value="{{ grade }}" {% if current_grade == grade %}selected{% endif %}>
+                                {{ grade }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">科目</label>
+                        <select name="category" class="form-select filter-select">
+                            <option value="">全部科目</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if current_category == category.id|string %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">難度</label>
+                        <select name="difficulty" class="form-select filter-select">
+                            <option value="">全部難度</option>
+                            <option value="初級" {% if current_difficulty == '初級' %}selected{% endif %}>初級</option>
+                            <option value="中級" {% if current_difficulty == '中級' %}selected{% endif %}>中級</option>
+                            <option value="高級" {% if current_difficulty == '高級' %}selected{% endif %}>高級</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> 篩選
+                    </button>
+                    <a href="{{ url_for('exercises.browse') }}" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="fas fa-redo"></i> 重置
+                    </a>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 快速統計 -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> 題庫統計</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="display-6 text-primary">{{ questions.total }}</div>
+                    <small>總題目數</small>
+                </div>
+                <hr>
+                <div class="small">
+                    <div class="d-flex justify-content-between">
+                        <span>選擇題</span>
+                        <span class="badge bg-primary">{{ questions.items|selectattr('question_type', 'equalto', 'choice')|list|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>填空題</span>
+                        <span class="badge bg-success">{{ questions.items|selectattr('question_type', 'equalto', 'fill_blank')|list|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>造句題</span>
+                        <span class="badge bg-warning">{{ questions.items|selectattr('question_type', 'equalto', 'sentence')|list|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-9">
+        <!-- 搜索欄 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form action="{{ url_for('exercises.search') }}" method="get" class="row g-2">
+                    <div class="col">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" placeholder="搜索題目..." value="{{ request.args.get('q', '') }}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{{ url_for('exercises.random') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-random"></i> 隨機練習
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 題目列表 -->
+        <div class="card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-book"></i> 題目列表
+                    {% if current_grade or current_category or current_difficulty %}
+                    <small class="ms-2">(已篩選)</small>
+                    {% endif %}
+                </h5>
+                <span class="badge bg-light text-dark">{{ questions.total }} 題</span>
+            </div>
+            
+            <div class="card-body">
+                {% if questions.items %}
+                <div class="row">
+                    {% for question in questions.items %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 question-card">
+                            <div class="card-body">
+                                <h6 class="card-title question-title">{{ question.title }}</h6>
+                                <p class="card-text question-content">
+                                    {{ question.content|truncate(100) }}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge grade-badge">{{ question.grade_level }}</span>
+                                        <span class="badge difficulty-badge">{{ question.difficulty }}</span>
+                                        <span class="badge bg-secondary">{{ question.category.name }}</span>
+                                    </div>
+                                    <div>
+                                        <a href="{{ url_for('exercises.practice', question_id=question.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-play"></i> 練習
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- 分頁 -->
+                {% if questions.pages > 1 %}
+                <nav aria-label="題目分頁" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if questions.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('exercises.browse', page=questions.prev_num, grade=current_grade, category=current_category, difficulty=current_difficulty) }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in questions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == questions.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('exercises.browse', page=page_num, grade=current_grade, category=current_category, difficulty=current_difficulty) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if questions.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('exercises.browse', page=questions.next_num, grade=current_grade, category=current_category, difficulty=current_difficulty) }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">暫無題目</h5>
+                    <p class="text-muted">沒有找到符合條件的題目，請嘗試其他篩選條件。</p>
+                    <a href="{{ url_for('exercises.browse') }}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> 查看所有題目
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 練習建議 -->
+        <div class="card mt-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> 練習建議</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-star fa-2x text-warning"></i>
+                            </div>
+                            <h6>從易到難</h6>
+                            <small class="text-muted">建議從初級題目開始，逐步提升難度</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-history fa-2x text-primary"></i>
+                            </div>
+                            <h6>定期複習</h6>
+                            <small class="text-muted">每周至少練習3次，鞏固學習成果</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-exclamation-circle fa-2x text-danger"></i>
+                            </div>
+                            <h6>重視錯題</h6>
+                            <small class="text-muted">錯題本是提升嘅關鍵，定期複習錯題</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // 初始化徽章顏色
+    $('.grade-badge').each(function() {
+        var grade = $(this).text().trim();
+        var colors = {
+            '小一': 'bg-primary',
+            '小二': 'bg-info', 
+            '小三': 'bg-success',
+            '小四': 'bg-warning',
+            '小五': 'bg-danger',
+            '小六': 'bg-dark'
+        };
+        if (colors[grade]) {
+            $(this).removeClass().addClass('badge ' + colors[grade]);
+        }
+    });
+    
+    $('.difficulty-badge').each(function() {
+        var difficulty = $(this).text().trim();
+        switch(difficulty) {
+            case '初級': $(this).removeClass().addClass('badge bg-success'); break;
+            case '中級': $(this).removeClass().addClass('badge bg-warning'); break;
+            case '高級': $(this).removeClass().addClass('badge bg-danger'); break;
+        }
+    });
+});
+</script>
+{% endblock %}
